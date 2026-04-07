@@ -9,7 +9,7 @@ The aim of `graphix` is to make the measurement-based quantum computing (MBQC) a
 ## Getting started working on your contribution for `graphix`
 
 We recommend to [fork the repository](https://docs.github.com/en/get-started/quickstart/fork-a-repo) before working on new features, whether that being an existing issue or your own idea.
-Once created, you'll need to clone the repository, and you can follow below to set up the environment. We recommend you use a virtual environment like `uv`, but you may prefer to use `conda env` or `pipenv`.
+Once created, you'll need to clone the repository, and you can follow below to set up the environment. We recommend you use a project manager like `uv`, but you may prefer to manage your own virtual environment with `conda env` or `pipenv`.
 
 ```bash
 git clone git@github.com:TeamGraphix/graphix.git
