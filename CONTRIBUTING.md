@@ -12,7 +12,7 @@ We recommend to [fork the repository](https://docs.github.com/en/get-started/qui
 Once created, you'll need to clone the repository, and you can follow below to set up the environment. We recommend you use a project manager like `uv`, but you may prefer to manage your own virtual environment with `conda env` or `pipenv`.
 
 ```bash
-git clone git@github.com:TeamGraphix/graphix.git
+git clone git@github.com:<username>/graphix.git
 cd graphix
 pip install uv
 uv sync --extra dev --extra extra

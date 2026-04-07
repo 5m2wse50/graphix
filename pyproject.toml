@@ -29,7 +29,7 @@ dependencies = [
     "matplotlib",
     "networkx",
     "numpy>=2",
-    "opt_einsum",
+    #"opt_einsum",
     "quimb",
     "scipy",
     "sympy",
