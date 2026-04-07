@@ -823,10 +823,10 @@ def check_determinism(pattern: Pattern, fx_rng: Generator, n_shots: int = 3) -> 
     """Verify if the input pattern is deterministic."""
     for plane in {Plane.XY, Plane.XZ, Plane.YZ}:
         alpha = 2 * ANGLE_PI * fx_rng.random()
-        state_ref = pattern.simulate_pattern(input_state=PlanarState(plane, alpha))
+        state_ref = pattern.simulate_pattern(input_state=PlanarState(plane, alpha), rng=fx_rng)
 
         for _ in range(n_shots):
-            state = pattern.simulate_pattern(input_state=PlanarState(plane, alpha))
+            state = pattern.simulate_pattern(input_state=PlanarState(plane, alpha), rng=fx_rng)
             if not state.isclose(state_ref):
                 return False
 
@@ -916,6 +916,20 @@ class TestOpenGraph:
         assert flow.correction_function == c_ref
         assert flow.partial_order_layers == pol_ref
 
+    @pytest.mark.parametrize("test_case", OPEN_GRAPH_FLOW_TEST_CASES)
+    def test_gflow_focused(self, test_case: OpenGraphFlowTestCase) -> None:
+        """Test that the algebraic flow-finding algorithm generated focused gflows."""
+        if test_case.has_gflow:
+            gf = test_case.og.to_bloch().extract_gflow()
+            assert gf.is_focused()
+
+    @pytest.mark.parametrize("test_case", OPEN_GRAPH_FLOW_TEST_CASES)
+    def test_pflow_focused(self, test_case: OpenGraphFlowTestCase) -> None:
+        """Test that the algebraic flow-finding algorithm generated focused Pauli flows."""
+        if test_case.has_pflow:
+            pf = test_case.og.infer_pauli_measurements().extract_pauli_flow()
+            assert pf.is_focused()
+
     def test_double_entanglement(self) -> None:
         pattern = Pattern(input_nodes=[0, 1], cmds=[E((0, 1)), E((0, 1))])
         pattern2 = pattern.extract_opengraph().to_pattern()
@@ -932,8 +946,8 @@ class TestOpenGraph:
 
         for plane in {Plane.XY, Plane.XZ, Plane.YZ}:
             alpha = 2 * ANGLE_PI * fx_rng.random()
-            state_ref = pattern_ref.simulate_pattern(input_state=PlanarState(plane, alpha))
-            state = pattern.simulate_pattern(input_state=PlanarState(plane, alpha))
+            state_ref = pattern_ref.simulate_pattern(input_state=PlanarState(plane, alpha), rng=fx_rng)
+            state = pattern.simulate_pattern(input_state=PlanarState(plane, alpha), rng=fx_rng)
             assert state.isclose(state_ref)
 
     def test_isclose_measurement(self) -> None:

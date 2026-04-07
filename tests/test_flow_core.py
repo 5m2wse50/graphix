@@ -407,10 +407,10 @@ class TestFlowPatternConversion:
 
             for plane in {Plane.XY, Plane.XZ, Plane.YZ}:
                 alpha = 2 * ANGLE_PI * fx_rng.random()
-                state_ref = test_case.pattern.simulate_pattern(input_state=PlanarState(plane, alpha))
+                state_ref = test_case.pattern.simulate_pattern(input_state=PlanarState(plane, alpha), rng=fx_rng)
 
                 for _ in range(n_shots):
-                    state = pattern.simulate_pattern(input_state=PlanarState(plane, alpha))
+                    state = pattern.simulate_pattern(input_state=PlanarState(plane, alpha), rng=fx_rng)
                     assert state.isclose(state_ref)
 
 
@@ -472,6 +472,25 @@ class TestFlow:
 
         assert flow_ref.correction_function == flow_test.correction_function
         assert flow_ref.partial_order_layers == flow_test.partial_order_layers
+
+    # Test focusing
+    def test_is_focused(self) -> None:
+        graph: nx.Graph[int] = nx.Graph([(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (4, 6), (7, 6)])
+        inputs = [0, 7]
+        outputs = [4, 5, 6]
+        measurements = dict.fromkeys([0, 1, 2, 3, 7], Plane.XY)
+        og = OpenGraph(graph=graph, input_nodes=inputs, output_nodes=outputs, measurements=measurements)
+
+        partial_order = ({4, 5, 6}, {3}, {2}, {1}, {0, 7})
+
+        cf = {0: {1}, 1: {2}, 2: {3}, 3: {4}, 7: {6}}
+        cf_focused = {0: {1, 3}, 1: {2, 4}, 2: {3}, 3: {4}, 7: {6}}
+
+        flow = GFlow(og, cf, partial_order)
+        flow_focused = GFlow(og, cf_focused, partial_order)
+
+        assert not flow.is_focused()
+        assert flow_focused.is_focused()
 
 
 class TestXZCorrections:

@@ -101,32 +101,25 @@ class ReverseDependency:
     version_constraint: VersionRange | None = None
     doctest_modules: bool = True
     initialization: Callable[[Session], bool | None] | None = None
+    install_target: str = "."
 
 
 @nox.session(python=PYTHON_VERSIONS)
 @nox.parametrize(
     "package",
     [
+        ReverseDependency("https://github.com/thierry-martinez/graphix-stim-backend"),
         ReverseDependency(
-            "https://github.com/thierry-martinez/graphix-stim-backend",
-            branch="fix_graphix423",
-        ),
-        ReverseDependency(
-            # "https://github.com/TeamGraphix/graphix-symbolic",
-            "https://github.com/thierry-martinez/graphix-symbolic",
-            branch="python_314",
+            "https://github.com/TeamGraphix/graphix-symbolic",
         ),
         ReverseDependency("https://github.com/TeamGraphix/graphix-qasm-parser", branch="fix_angles"),
         ReverseDependency(
             "https://github.com/qat-inria/veriphix",
-            branch="main",
             doctest_modules=False,
+            install_target=".[dev]",
         ),
-        ReverseDependency(
-            "https://github.com/thierry-martinez/graphix-ibmq",
-            branch="python_314",
-            doctest_modules=False,
-        ),
+        ReverseDependency("https://github.com/TeamGraphix/graphix-ibmq", doctest_modules=False),
+        ReverseDependency("https://github.com/qat-inria/graphix-stim-compiler"),
     ],
 )
 def tests_reverse_dependencies(session: Session, package: ReverseDependency) -> None:
@@ -149,7 +142,7 @@ def tests_reverse_dependencies(session: Session, package: ReverseDependency) -> 
             else:
                 session.run("git", "clone", "-b", package.branch, package.repository, external=True)
             with session.cd(dirname):
-                session.install(".[dev]")
+                session.install(package.install_target)
         # Note that `session.cd` is used as a context manager above,
         # so that the working directory is restored at this point.  We
         # install now the graphix package from the working directory.
