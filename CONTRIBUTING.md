@@ -29,7 +29,7 @@ uv run mypy
 uv run pytest
 ```
 
-You can also run the full CI suite locally:
+You can also run the full CI test suite locally:
 
 ```bash
 uv run nox
