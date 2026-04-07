@@ -29,14 +29,11 @@ jobs:
           fetch-tags: true
 
       - name: Setup uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v8
         with:
           version: "0.11.3" # Install a specific version of uv.
           enable-cache: true
           cache-dependency-glob: "pyproject.toml"
 
-      - name: "Set up Python ${{ matrix.python }}"
-        run: uv python install ${{ matrix.python }}
-
       - name: Run nox
-        run: uvx nox -db uv --python ${{ matrix.python }}
+        run: uv run nox -db uv --python ${{ matrix.python }}

@@ -15,7 +15,7 @@ from packaging.version import Version
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-nox.options.default_venv_backend = "uv"
+nox.options.default_venv_backend = "uv|virtualenv"
 
 PYTHON_VERSIONS = ["3.10", "3.11", "3.12", "3.13", "3.14"]
 
