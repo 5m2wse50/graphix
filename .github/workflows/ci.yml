@@ -36,4 +36,4 @@ jobs:
           cache-dependency-glob: "pyproject.toml"
 
       - name: Run nox
-        run: uv run --extra nox -db uv --python ${{ matrix.python }}
+        run: uv run --extra dev nox -db uv --python ${{ matrix.python }}
